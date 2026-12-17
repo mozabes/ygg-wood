@@ -1,0 +1,88 @@
+.main {
+  min-inline-size: 0;
+}
+
+.stage {
+  block-size: min(68vh, 40rem);
+  touch-action: none;
+}
+
+.cuts td:last-child {
+  inline-size: 60%;
+}
+
+.price {
+  inline-size: 8.5rem;
+  margin-inline-start: auto;
+}
+
+.steps {
+  max-inline-size: 44rem;
+}
+
+/* Plan drawings. The wood colours are fixed, so the text on them is too. */
+.drawing,
+.boardDrawing {
+  display: block;
+  inline-size: 100%;
+}
+
+.boardDrawing {
+  block-size: 11rem;
+}
+
+.board {
+  fill: #ead6b3; /* ygg-allow: wood colour on the drawings */
+  stroke: #6b5638; /* ygg-allow: wood colour on the drawings */
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.waste {
+  fill: transparent;
+  stroke: #8d8270; /* ygg-allow: wood colour on the drawings */
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.label {
+  fill: #33291a; /* ygg-allow: wood colour on the drawings */
+  text-anchor: middle;
+  white-space: pre;
+}
+
+.hole {
+  fill: #b3441e; /* ygg-allow: wood colour on the drawings */
+}
+
+.holeLine {
+  stroke: #b3441e; /* ygg-allow: wood colour on the drawings */
+}
+
+.paper {
+  display: none;
+}
+
+@media print {
+  .screen {
+    display: none;
+  }
+
+  :global(html),
+  :global(body) {
+    background: white; /* ygg-allow: paper */
+    color-scheme: light !important; /* or a dark theme prints black margins */
+  }
+
+  .paper {
+    display: block;
+  }
+
+  .page + .page {
+    break-before: page;
+  }
+
+  .keep {
+    break-inside: avoid;
+  }
+}
