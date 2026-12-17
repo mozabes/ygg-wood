@@ -1,5 +1,6 @@
 import { inches, r16 } from '../engine/format.ts';
 import { baseFrame, board, caseBox, drawer, frontPanel, PLY, pocketSpots, REVEAL, slideFor, wallFiller } from '../engine/pieces.ts';
+import { paintBoxes, paintFronts, SQUARE_UP } from '../engine/steps.ts';
 import type { Hardware, Model, Part, Problem, Project, Step, Values } from '../engine/types.ts';
 
 const PRINTER = { width: 15.6, depth: 15.9, height: 19.3 };
@@ -161,7 +162,7 @@ function build(v: Values): Model {
     { id: 'glue', name: 'Wood glue', qty: 1, unit: 'bottle', price: 8 },
     { id: 'adhesive', name: 'Construction adhesive, for the Ikea top', qty: 1, unit: 'tube', price: 7 },
     { id: 'shims', name: 'Shims', qty: 1, unit: 'pack', price: 4 },
-    { id: 'paint', name: 'Primer and paint', qty: 1, unit: 'quart of each', price: 45 },
+    { id: 'paint', name: 'Primer and water-based cabinet enamel', qty: 1, unit: 'quart of each', price: 45 },
   ];
 
   const spots = pocketSpots(depth).map(inches).join(', ');
@@ -173,42 +174,46 @@ function build(v: Values): Model {
     ] },
     { title: 'Cut the plywood', lines: [
       'Follow the Sheets tab, and write each letter on its board as you go.',
-      'Leave the doors and drawer fronts until the cabinets are standing, in case a size changes.',
+      'Leave the door, drawer fronts, cubby panel and fillers until the cabinets are standing, in case a size changes.',
     ] },
     { title: 'Drill the pocket holes', lines: [
       'Set the jig for 3/4" stock, then again for the 1/2" drawer parts. The Boards tab shows every hole.',
       `On the edges that run front to back, holes go at ${spots} from one end.`,
+      'Drill the cord hole in the left cabinet\'s back, where it meets the cubby.',
     ] },
     { title: 'Build the base', lines: [
       `Screw the cross pieces between the two rails. The frame is ${inches(caseY)} tall, which puts the cabinets just above the baseboard.`,
       'Set it in the closet and shim it level both ways. Everything above depends on this.',
     ] },
     { title: 'Build the two cabinets', lines: [
-      'Join the bottom, top and wall strip to the sides with glue and 1 1/4" pocket screws.',
-      `In the left cabinet, add the fixed shelf with its top ${inches(shelfY + PLY - caseY)} above the bottom of the cabinet, then the cubby divider. Put the shelf and divider in before the top and wall strip, which fasten to the divider.`,
-      'Check each cabinet corner to corner both ways. When the two match, glue and staple the back on. That keeps it square.',
-      'Drill the cord hole into the cubby.',
+      `In the left cabinet, start with the fixed shelf, its top ${inches(shelfY + PLY - caseY)} above the bottom of the cabinet, then the cubby divider.`,
+      'In both, join the bottom, top and wall strip to the sides with glue and 1 1/4" pocket screws.',
+      SQUARE_UP,
+      'Stand both on the base to check the fit, then take them back out.',
     ] },
+    paintBoxes('the good side of each back panel'),
     { title: 'Install the cabinets', lines: [
+      'Glue and staple the backs on, painted side in, and remove the scrap strips.',
       'Stand both on the base, clamp them flush at the front, and screw them together through the sides. Keep the screws clear of the drawer slides.',
       'Screw through the wall strips into the studs, with shims behind the strip where the wall falls away.',
-      'Trim the filler strips to the walls and fasten them flush with the cabinet fronts.',
     ] },
     { title: 'Build and hang the drawers', lines: [
       'Groove the 1/2" sides, fronts and backs, then assemble them around the bottoms with 1" pocket screws.',
       `Screw the ${slide}" slides to the cabinets and drawers. They need 1/2" on each side.`,
       'The left slide of the top left drawer goes on the cubby divider.',
+      'Finish one drawer and test it before building the rest.',
     ] },
-    { title: 'Add the fronts', lines: [
-      'Band or fill the edges, then prime and paint.',
-      `Space the fronts ${inches(REVEAL)} apart using shims, and screw them on from inside the drawer boxes.`,
-      'Fix the cubby panel first: glue it on, then screw from inside the cubby through a scrap block in each corner. Line the top left drawer front up with it.',
+    paintFronts('the door, drawer fronts and cubby panel'),
+    { title: 'Hang the fronts', lines: [
+      'Fix the cubby panel first. Scuff the paint where it glues on, then screw from inside the cubby through a scrap block in each corner.',
+      `Line the top left drawer front up with it. Space the fronts ${inches(REVEAL)} apart using shims, and screw them on from inside the drawer boxes.`,
       'Hang the door, then add the pulls.',
+      'Fasten the filler strips flush with the cabinets, caulk the gaps, and touch up with a brush.',
     ] },
     { title: 'Fit the counter', lines: [
       `Cut the Ikea top to ${inches(topLength)} and sand the cut end. That end goes against the right wall.`,
       'Fix it to the plywood tops with construction adhesive. The paper core won\'t hold screws.',
-      'Cut the hardwood lid, notch its back edge, glue the runners under it, and finish it. It just rests in place.',
+      'Cut the hardwood lid, notch its back edge, and glue the runners under it. Give both sides a clear finish so it stays flat. It just rests in place.',
     ] },
   ];
 

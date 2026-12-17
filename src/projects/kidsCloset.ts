@@ -1,5 +1,6 @@
 import { inches, r16 } from '../engine/format.ts';
 import { baseFrame, board, caseBox, drawer, frontPanel, PLY, REVEAL, slideFor, wallFiller, wallStrip } from '../engine/pieces.ts';
+import { paintBoxes, paintFronts, SQUARE_UP } from '../engine/steps.ts';
 import type { Hardware, Model, Part, Problem, Project, Step, Values } from '../engine/types.ts';
 
 const CLEAR = 0.25;
@@ -144,7 +145,7 @@ function build(v: Values): Model {
     { id: 'front-screws', name: 'Screws, 1", for drawer fronts', qty: 1, unit: 'box', price: 6 },
     { id: 'glue', name: 'Wood glue', qty: 1, unit: 'bottle', price: 8 },
     { id: 'shims', name: 'Shims', qty: 1, unit: 'pack', price: 4 },
-    { id: 'paint-gallon', name: 'Primer and paint', qty: 1, unit: 'gallon of each', price: 80 },
+    { id: 'paint-gallon', name: 'Primer and water-based cabinet enamel', qty: 1, unit: 'gallon of each', price: 80 },
   ];
 
   const steps: Step[] = [
@@ -156,7 +157,7 @@ function build(v: Values): Model {
     ] },
     { title: 'Cut the plywood', lines: [
       'Follow the Sheets tab, and write each letter on its board as you go.',
-      'Leave the doors, drawer fronts and shelves until the boxes are standing, in case a size changes.',
+      'Leave the doors, drawer fronts and fillers until the boxes are standing, in case a size changes.',
     ] },
     { title: 'Drill the holes', lines: [
       'Drill the pocket holes with the jig set for 3/4" stock, then again for the 1/2" drawer parts.',
@@ -169,25 +170,28 @@ function build(v: Values): Model {
     { title: 'Build the boxes', lines: [
       `Build two drawer boxes, two cubby boxes and ${v.cabinets} cabinets. Join the bottom, top and wall strips to the sides with glue and 1 1/4" pocket screws.`,
       'In the cubby boxes, center the divider and screw into it through the top and bottom, then add the two wall strips.',
-      'Check each box corner to corner both ways. When the two match, glue and staple the back on.',
+      SQUARE_UP,
+      'Set the drawer and cubby boxes on the base to check the fit, then take them back out.',
     ] },
+    paintBoxes('the shelves and the good side of each back panel'),
     { title: 'Stack and anchor them', lines: [
+      'Glue and staple the backs on, painted side in, and remove the scrap strips.',
       'Stand the two drawer boxes on the base, clamp them flush at the front, and screw them together.',
       'Screw through their wall strips into the studs before adding the next layer.',
       'Lift the cubby boxes on, screw them to the drawer boxes and each other, and anchor them to the studs.',
       'Do the same with the cabinets. Have a second person hold each one until it is screwed to the wall.',
       'Don\'t skip the studs on any layer. Kids climb drawers and shelves.',
-      'Trim the filler strips to the walls and fasten them flush with the boxes.',
     ] },
     { title: 'Build and hang the drawers', lines: [
       'Groove the 1/2" sides, fronts and backs, then assemble them around the bottoms with 1" pocket screws.',
       `Screw the ${slide}" slides to the cabinets and drawers. They need 1/2" on each side.`,
-      `The ${inches(v.wallGap)} filler at the right wall keeps the drawers clear of the door frame. Test one before you build the rest.`,
+      `The ${inches(v.wallGap)} filler at the right wall keeps the drawers clear of the door frame. Finish one drawer and test it before building the rest.`,
     ] },
-    { title: 'Finish', lines: [
-      'Band or fill every edge that shows, then prime and paint.',
+    paintFronts('the doors and drawer fronts'),
+    { title: 'Hang the fronts', lines: [
       `Space the fronts ${inches(REVEAL)} apart using shims, and screw them on from inside the drawer boxes.`,
       'Hang the doors, add the pulls, and set the shelves on their pins.',
+      'Fasten the filler strips flush with the boxes, caulk the gaps, and touch up with a brush.',
     ] },
   ];
 
