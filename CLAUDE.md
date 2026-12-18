@@ -13,4 +13,5 @@ list from its sliders; the 3D view, cut list, sheets, drawings and shopping list
 - `npm test` tries every project with its sliders moved and fails if two boards overlap. Boards that
   sit in a groove are marked `seated`.
 - Prices in the code are guesses. The user's own prices and slider changes live in localStorage.
-- Needs ygg-ui's packed tarball at `../ygg-ui`.
+- Links ygg-ui as a folder at `../ygg-ui`; build it first (`yarn build`).
+- Live at https://ygg-wood.mikeobrien.io/ (GitHub Pages, `.github/workflows/pages.yml`, on every push to main).

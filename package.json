@@ -10,7 +10,7 @@
     "test": "node --experimental-strip-types --no-warnings --test src/engine/*.test.ts"
   },
   "dependencies": {
-    "@mozabes/ygg-ui": "file:../ygg-ui/mozabes-ygg-ui-1.8.0.tgz",
+    "@mozabes/ygg-ui": "file:../ygg-ui",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
