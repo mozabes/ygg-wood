@@ -3,6 +3,8 @@ import { baseFrame, board, caseBox, drawer, frontPanel, PLY, pocketSpots, REVEAL
 import { paintBoxes, paintFronts, SQUARE_UP } from '../engine/steps.ts';
 import type { Hardware, Model, Part, Problem, Project, Step, Values } from '../engine/types.ts';
 
+/** The Ikea top as measured. Only its length gets cut. */
+const TOP = { depth: 23.5, thick: 1.5 };
 const PRINTER = { width: 15.6, depth: 15.9, height: 19.3 };
 /** How far the baseboard's top sits under the cabinets, and the slack around the base. */
 const CLEAR = 0.25;
@@ -14,11 +16,11 @@ function build(v: Values): Model {
 
   // Heights, from the floor up.
   const caseY = v.baseboardHeight + CLEAR;
-  const caseTop = v.counterHeight - v.topThick;
+  const caseTop = v.counterHeight - TOP.thick;
   const caseH = r16(caseTop - caseY);
 
   // Depths, from the back wall out. The counter hangs past the closed fronts.
-  const front = r16(v.topDepth - v.overhang - PLY);
+  const front = r16(TOP.depth - v.overhang - PLY);
   const depth = front - CLEAR - 0.25; // the gap behind the cabinet, then its 1/4" back
   const slide = slideFor(depth);
 
@@ -51,7 +53,7 @@ function build(v: Values): Model {
   parts.push(
     ...caseBox({
       group: L, x: leftX, y: caseY, width: leftW, height: caseH, front, depth, topFrom: lid,
-      backNote: 'Drill a 2" hole into the cubby for the power strip\'s cord, lined up with your outlet.',
+      leftNote: 'Cut an opening into the cubby for the outlet on the left wall. Measure its place in the closet.',
     }),
     board({
       group: L, name: 'Fixed shelf', material: 'ply34', role: 'structure',
@@ -114,16 +116,16 @@ function build(v: Values): Model {
 
   // Counter: the Ikea top with its cut end at the right wall, and the lift-off hardwood lid.
   const topLength = r16(v.closetWidth - lid);
-  const battens = v.topThick - PLY;
+  const battens = TOP.thick - PLY;
   parts.push(
     board({
       group: 'Counter', name: 'Ikea top', material: 'desktop', role: 'counter',
-      at: [lid, caseTop, 0], size: [topLength, v.topThick, v.topDepth],
+      at: [lid, caseTop, 0], size: [topLength, TOP.thick, TOP.depth],
       note: 'The cut end goes against the right wall.',
     }),
     board({
       group: 'Counter', name: 'Cubby lid', material: 'hardwood', role: 'counter',
-      at: [1 / 16, v.counterHeight - PLY, 0], size: [lid - 1 / 8, PLY, v.topDepth],
+      at: [1 / 16, v.counterHeight - PLY, 0], size: [lid - 1 / 8, PLY, TOP.depth],
       notch: { width: 3, depth: 2.5 },
       note: 'The 3" × 2 1/2" notch at the back lets cables through and is where you lift it.',
     }),
@@ -131,7 +133,7 @@ function build(v: Values): Model {
   if (battens > 0.1) {
     for (const [name, x] of [['Lid runner, left', leftX], ['Lid runner, right', lid - 1.5 - 1 / 16]] as const) {
       parts.push({
-        ...board({ group: 'Counter', name, material: 'hardwood', role: 'counter', at: [x, caseTop, 3], size: [1.5, battens, v.topDepth - 6] }),
+        ...board({ group: 'Counter', name, material: 'hardwood', role: 'counter', at: [x, caseTop, 3], size: [1.5, battens, TOP.depth - 6] }),
         note: 'Glue under the lid, so it sits level with the Ikea top.',
       });
     }
@@ -140,8 +142,8 @@ function build(v: Values): Model {
   // Things that won't work, or that deserve a second look.
   if (topLength > v.topLength)
     problems.push({ level: 'danger', text: `The Ikea top is ${inches(v.topLength)} long, but this needs ${inches(topLength)}. Make the lid wider.` });
-  if (v.topDepth + 0.5 > v.closetDepth)
-    problems.push({ level: 'danger', text: `The counter is ${inches(v.topDepth)} deep, which leaves no room before the door frame at ${inches(v.closetDepth)}.` });
+  if (TOP.depth + 0.5 > v.closetDepth)
+    problems.push({ level: 'danger', text: `The counter is ${inches(TOP.depth)} deep, which leaves no room before the door frame at ${inches(v.closetDepth)}.` });
   if (!slide) problems.push({ level: 'danger', text: 'The cabinets are too shallow for standard drawer slides.' });
   if (leftOpening < 9) problems.push({ level: 'warning', text: `The top left drawer has only ${inches(leftOpening)} to fit in. Narrow the lid or widen the left cabinet.` });
   if (leftFront.width > 24) problems.push({ level: 'warning', text: `A ${inches(leftFront.width)} door is wide enough to sag. Two doors would be better.` });
@@ -155,7 +157,7 @@ function build(v: Values): Model {
     { id: `slides-${slide}`, name: `${slide}" side-mount, full-extension drawer slides`, qty: drawers, unit: 'pair', price: 15 },
     { id: 'hinges', name: 'Soft-close hinges, full overlay', qty: 1, unit: 'pair', price: 8 },
     { id: 'pulls', name: 'Pulls', qty: drawers + 1, unit: 'each', price: 5 },
-    { id: 'lid-board', name: `Hardwood for the lid, 3/4" thick, at least ${inches(lid)} × ${inches(v.topDepth + 1)}, plus runners`, qty: 1, unit: 'board', price: 35 },
+    { id: 'lid-board', name: `Hardwood for the lid, 3/4" thick, at least ${inches(lid)} × ${inches(TOP.depth + 1)}, plus runners`, qty: 1, unit: 'board', price: 35 },
     { id: 'banding', name: `Iron-on edge banding, 3/4" (uses ${Math.ceil(bandFeet * 1.1)} ft)`, qty: Math.ceil((bandFeet * 1.1) / 25), unit: '25 ft roll', price: 9 },
     { id: 'stud-screws', name: 'Cabinet screws, 2 1/2"', qty: 1, unit: 'box', price: 9 },
     { id: 'front-screws', name: 'Screws, 1", for drawer fronts', qty: 1, unit: 'box', price: 6 },
@@ -169,7 +171,7 @@ function build(v: Values): Model {
   const steps: Step[] = [
     { title: 'Check the closet', lines: [
       `Measure the width at the back, middle and front, both low and at counter height. The plan uses ${inches(v.closetWidth)}; go with the smallest.`,
-      'Find the studs in the back wall and mark them above counter height. Mark the outlet too.',
+      'Find the studs in the back wall and mark them above counter height. Measure where the outlet sits on the left wall.',
       'Measure the plywood. If it is thinner than 3/4", adjust the parts that fit between the cabinet sides.',
     ] },
     { title: 'Cut the plywood', lines: [
@@ -179,7 +181,7 @@ function build(v: Values): Model {
     { title: 'Drill the pocket holes', lines: [
       'Set the jig for 3/4" stock, then again for the 1/2" drawer parts. The Boards tab shows every hole.',
       `On the edges that run front to back, holes go at ${spots} from one end.`,
-      'Drill the cord hole in the left cabinet\'s back, where it meets the cubby.',
+      'Cut the outlet opening in the left cabinet\'s left side, where it meets the cubby.',
     ] },
     { title: 'Build the base', lines: [
       `Screw the cross pieces between the two rails. The frame is ${inches(caseY)} tall, which puts the cabinets just above the baseboard.`,
@@ -243,8 +245,6 @@ export const printerCloset: Project = {
     { key: 'leftWidth', label: 'Left cabinet width', group: 'Design', min: 16, max: 30, step: 0.25, value: 23.25 },
     { key: 'lidWidth', label: 'Hardwood lid width', group: 'Design', min: 5, max: 14, step: 0.25, value: 8 },
     { key: 'topLength', label: 'Length before cutting', group: 'Ikea top', min: 36, max: 80, step: 0.125, value: 47.25 },
-    { key: 'topDepth', label: 'Depth', group: 'Ikea top', min: 16, max: 30, step: 0.125, value: 23.625 },
-    { key: 'topThick', label: 'Thickness', group: 'Ikea top', min: 0.75, max: 2.25, step: 0.0625, value: 1.375 },
     { key: 'overhang', label: 'Overhang past the fronts', group: 'Ikea top', min: 0, max: 2, step: 0.125, value: 0.75 },
     { key: 'closetWidth', label: 'Wall to wall', group: 'Closet', min: 40, max: 56, step: 0.125, value: 47.5 },
     { key: 'closetDepth', label: 'Depth to the door frame', group: 'Closet', min: 18, max: 36, step: 0.125, value: 26.5 },

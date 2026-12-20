@@ -49,7 +49,7 @@ export interface CaseOptions {
   depth: number;
   /** Where the top panel starts, if something on the left stays open from above. */
   topFrom?: number;
-  backNote?: string;
+  leftNote?: string;
   /** Where the top's pocket holes face. */
   topFace?: string;
   /** Leave the wall strip out when a divider is in its way, and add shorter ones. */
@@ -64,7 +64,7 @@ export function caseBox(o: CaseOptions): Part[] {
   const topWidth = o.x + o.width - PLY - topX;
   const base = { group: o.group, material: 'ply34', role: 'structure' } as const;
   return [
-    board({ ...base, name: 'Left side', at: [o.x, o.y, z], size: [PLY, o.height, o.depth] }),
+    board({ ...base, name: 'Left side', at: [o.x, o.y, z], size: [PLY, o.height, o.depth], note: o.leftNote }),
     board({ ...base, name: 'Right side', at: [o.x + o.width - PLY, o.y, z], size: [PLY, o.height, o.depth] }),
     board({
       ...base,
@@ -87,7 +87,6 @@ export function caseBox(o: CaseOptions): Part[] {
       material: 'ply14',
       at: [o.x, o.y, z - BACK],
       size: [o.width, o.height, BACK],
-      note: o.backNote,
     }),
   ];
 }
